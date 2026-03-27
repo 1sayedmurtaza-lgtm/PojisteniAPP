@@ -30,10 +30,8 @@
             </td>
             <td>{{ p.ulice }}, {{ p.mesto }}</td>
             <td class="text-center">
-                <a href="{% url 'odstranit_pojistence' p.id %}" class="btn btn-danger btn-sm px-3"
-                    onclick="return confirm('Opravdu smazat pojištěnce?')">Odstranit</a>
-                <a href="{% url 'editovat_pojistence' p.id %}"
-                    class="btn btn-warning btn-sm px-3 text-white">Editovat</a>
+                <button class="btn btn-danger btn-sm px-3">Odstranit</button>
+                <button class="btn btn-warning btn-sm px-3 text-white">Editovat</button>
             </td>
         </tr>
         {% endfor %}
