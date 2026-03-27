@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Nový pojištěnec</h2>
+
+<form method="POST" class="mt-4">
+    {% csrf_token %}
+
+    <div class="row g-4 mb-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Jméno</label>
+            <input type="text" name="jmeno" class="form-control" value="{{ person.jmeno|default:'' }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Příjmení</label>
+            <input type="text" name="prijmeni" class="form-control form-control-lg" placeholder="Novák" required>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Email</label>
+            <input type="email" name="email" class="form-control form-control-lg" placeholder="jannovak88@seznam.cz"
+                required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Telefon</label>
+            <input type="text" name="telefon" class="form-control form-control-lg" placeholder="731 584 972" required>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-3">
+        <div class="col-md-12">
+            <label class="form-label fw-bold">Ulice a číslo popisné</label>
+            <input type="text" name="ulice" class="form-control form-control-lg" placeholder="Ve Svahu 3" required>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-8">
+            <label class="form-label fw-bold">Město</label>
+            <input type="text" name="mesto" class="form-control form-control-lg" placeholder="Praha 1" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">PSČ</label>
+            <input type="text" name="psc" class="form-control form-control-lg" placeholder="100 00" required>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary btn-lg px-5">Uložit</button>
+    </div>
+</form>
+{% endblock %}

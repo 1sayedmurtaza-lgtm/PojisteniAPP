@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    Pojištěnec byl uložen.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+<h2 class="mb-4 fw-bold">Pojištěnci</h2>
+
+<div class="text-center mb-4">
+    <a href="{% url 'novy_pojistenec' %}" class="btn btn-primary btn-lg px-4">Nový pojištěnec</a>
+</div>
+
+<table class="table table-bordered align-middle">
+    <thead>
+        <tr class="bg-light">
+            <th style="width: 30%;">Jméno</th>
+            <th style="width: 40%;">Bydliště</th>
+            <th style="width: 30%;"></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pojistenci %}
+        <tr>
+            <td>
+                <a href="{% url 'detail' p.id %}" class="text-primary text-decoration-none fw-bold">
+                    {{ p.jmeno }} {{ p.prijmeni }}
+                </a>
+            </td>
+            <td>{{ p.ulice }}, {{ p.mesto }}</td>
+            <td class="text-center">
+                <a href="{% url 'odstranit_pojistence' p.id %}" class="btn btn-danger btn-sm px-3"
+                    onclick="return confirm('Opravdu smazat pojištěnce?')">Odstranit</a>
+                <a href="{% url 'editovat_pojistence' p.id %}"
+                    class="btn btn-warning btn-sm px-3 text-white">Editovat</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

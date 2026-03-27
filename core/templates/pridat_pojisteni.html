@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 shadow-sm" style="max-width: 800px; margin: auto;">
+    <h3>{% if edit_mode %}Editovat{% else %}Přidat{% endif %} pojištění k {{ person.jmeno }} {{ person.prijmeni }}</h3>
+    <form method="POST" class="mt-3">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label>Pojištění</label>
+            <select name="pojisteni" class="form-select">
+                <option {% if pojisteni.typ=="Pojištění majetku" %}selected{% endif %}>Pojištění majetku</option>
+                <option {% if pojisteni.typ=="Pojištění osob" %}selected{% endif %}>Pojištění osob</option>
+                <option {% if pojisteni.typ=="Havarijní pojištění" %}selected{% endif %}>Havarijní pojištění</option>
+            </select>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-6"><label>Částka</label><input type="text" name="castka" class="form-control"
+                    placeholder="1000000" value="{{ pojisteni.castka|default:'' }}"></div>
+            <div class="col-md-6"><label>Předmět pojištění</label><input type="text" name="predmet" class="form-control"
+                    placeholder="Byt" value="{{ pojisteni.predmet|default:'' }}"></div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-md-6"><label>Platnost od</label><input type="text" name="platnost_od" class="form-control"
+                    placeholder="1.1.2024" value="{{ pojisteni.platnost_od|default:'' }}"></div>
+            <div class="col-md-6"><label>Platnost do</label><input type="text" name="platnost_do" class="form-control"
+                    placeholder="31.12.2024" value="{{ pojisteni.platnost_do|default:'' }}"></div>
+        </div>
+        <div class="text-center"><button type="submit" class="btn btn-primary px-5">{% if edit_mode %}Uložit změny{%
+                else %}Uložit{% endif %}</button></div>
+    </form>
+</div>
+{% endblock %}
