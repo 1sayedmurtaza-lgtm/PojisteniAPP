@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect
 from .data_store import DataStore, Pojistenec
+import re  # Add this import at the very top of views.py
+from django.contrib import messages # To show error messages
 
 def index(request):
     # This shows the list of everyone
@@ -7,15 +9,28 @@ def index(request):
 
 def novy_pojistenec(request):
     if request.method == "POST":
-        # Create a new person from the form data
-        p = Pojistenec(
-            None,
-            request.POST.get('jmeno'), request.POST.get('prijmeni'),
-            request.POST.get('email'), request.POST.get('telefon'),
-            request.POST.get('ulice'), request.POST.get('mesto'), request.POST.get('psc')
-        )
-        DataStore.add(p)
+        jmeno = request.POST.get('jmeno').strip()
+        prijmeni = request.POST.get('prijmeni').strip()
+        
+        # This regex checks if the name contains ONLY letters (including Czech ones)
+        # It rejects dots, numbers, and special symbols
+        name_regex = r"^[a-zA-ZáéíóúýčďěňřšťžÁÉÍÓÚÝČĎĚŇŘŠŤŽ ]+$"
+
+        if not re.match(name_regex, jmeno) or not re.match(name_regex, prijmeni):
+            messages.error(request, "Jméno a příjmení smí obsahovat pouze písmena.")
+            return render(request, 'novy_pojistenec.html')
+        
+        # If validation passes, create new Pojistenec
+        email = request.POST.get('email').strip()
+        telefon = request.POST.get('telefon').strip()
+        ulice = request.POST.get('ulice').strip()
+        mesto = request.POST.get('mesto').strip()
+        psc = request.POST.get('psc').strip()
+        
+        novy_pojistenec_obj = Pojistenec(None, jmeno, prijmeni, email, telefon, ulice, mesto, psc)
+        DataStore.add(novy_pojistenec_obj)
         return redirect('index')
+    
     return render(request, 'novy_pojistenec.html')
 
 def detail(request, id):
