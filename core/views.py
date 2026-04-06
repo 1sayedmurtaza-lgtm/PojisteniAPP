@@ -1,100 +1,82 @@
+import re
 from django.shortcuts import render, redirect
-from .data_store import DataStore, Pojistenec
-import re  # Add this import at the very top of views.py
-from django.contrib import messages # To show error messages
-
-
-
+from django.contrib import messages
+from .models import DataStore  # <--- THIS IS THE FIX
 
 def index(request):
-    # This shows the list of everyone
-    return render(request, 'index.html', {'pojistenci': DataStore.get_all()})
+    # This will now work because DataStore is defined!
+    return render(request, 'index.html', {'insured_persons': DataStore._pojistenci})
 
-
-
-def novy_pojistenec(request):
+def new_insured(request):
     if request.method == "POST":
-        # .strip() removes accidental spaces at the very beginning or end
-        jmeno = request.POST.get('jmeno', '').strip()
-        prijmeni = request.POST.get('prijmeni', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        
+        # Validation for letters and spaces only
+        name_regex = r"^[a-zA-Z ]+$"
 
-        # REGEX: Start to end, only letters (A-Z) and Czech characters. 
-        # No dots, no commas, no numbers.
-        valid_pattern = r"^[a-zA-ZáéíóúýčďěňřšťžÁÉÍÓÚÝČĎĚŇŘŠŤŽ ]+$"
+        if not re.match(name_regex, first_name) or not re.match(name_regex, last_name):
+            messages.error(request, "First and Last name must contain only letters.")
+            return render(request, 'new_insured.html')
 
-        # Check both fields
-        if not re.match(valid_pattern, jmeno) or not re.match(valid_pattern, prijmeni):
-            messages.error(request, "Jméno a příjmení nesmí obsahovat čísla, tečky ani jiné znaky.")
-            return render(request, 'novy_pojistenec.html')
-
-        # If it passes, save it to your DataStore
-        # ... (Your existing code to save the person) ...
+        # Map to your DataStore fields
+        new_person = {
+            'id': DataStore.get_next_id(),
+            'jmeno': first_name,
+            'prijmeni': last_name,
+            'email': request.POST.get('email'),
+            'telefon': request.POST.get('phone'),
+            'ulice': request.POST.get('street'),
+            'mesto': request.POST.get('city'),
+            'psc': request.POST.get('zip'),
+            'pojisteni': []
+        }
+        DataStore._pojistenci.append(new_person)
         return redirect('index')
-    
-    return render(request, 'novy_pojistenec.html')
+    return render(request, 'new_insured.html')
 
 def detail(request, id):
-    # This finds the specific person to show their details
     person = DataStore.find_by_id(id)
     return render(request, 'detail.html', {'person': person})
-from django.shortcuts import render, redirect, get_object_or_404
-from .data_store import DataStore
 
-# 1. DELETE logic
-def odstranit_pojistence(request, id):
+def delete_insured(request, id):
     person = DataStore.find_by_id(id)
-    if person:
+    if person in DataStore._pojistenci:
         DataStore._pojistenci.remove(person)
     return redirect('index')
 
-# 2. EDIT logic
-def editovat_pojistence(request, id):
+# Add similar logic for edit_insured and add_insurance as needed
+def add_insurance(request, id):
     person = DataStore.find_by_id(id)
     if request.method == "POST":
-        person.jmeno = request.POST.get('jmeno')
-        person.prijmeni = request.POST.get('prijmeni')
-        person.email = request.POST.get('email')
-        person.telefon = request.POST.get('telefon')
-        person.ulice = request.POST.get('ulice')
-        person.mesto = request.POST.get('mesto')
-        person.psc = request.POST.get('psc')
-        return redirect('detail', id=person.id)
-    return render(request, 'novy_pojistenec.html', {'person': person, 'edit_mode': True})
-
-# 3. ADD INSURANCE logic
-def pridat_pojisteni(request, id):
-    person = DataStore.find_by_id(id)
-    if request.method == "POST":
-        pojisteni_data = {
-            'typ': request.POST.get('pojisteni'),
-            'castka': request.POST.get('castka'),
-            'predmet': request.POST.get('predmet'),
-            'platnost_od': request.POST.get('platnost_od'),
-            'platnost_do': request.POST.get('platnost_do'),
+        # Extracting English field names from the form
+        new_policy = {
+            'type': request.POST.get('insurance_type'),
+            'amount': request.POST.get('amount'),
+            'subject': request.POST.get('subject'),
+            'valid_from': request.POST.get('valid_from'),
+            'valid_to': request.POST.get('valid_to'),
         }
-        person.pojisteni.append(pojisteni_data)
-        return redirect('detail', id=person.id)
-    return render(request, 'pridat_pojisteni.html', {'person': person})
-
-# 4. DELETE INSURANCE logic
-def odstranit_pojisteni(request, person_id, pojisteni_index):
-    person = DataStore.find_by_id(person_id)
-    if person and 0 <= pojisteni_index < len(person.pojisteni):
-        person.pojisteni.pop(pojisteni_index)
-    return redirect('detail', id=person_id)
-
-# 5. EDIT INSURANCE logic
-def editovat_pojisteni(request, person_id, pojisteni_index):
-    person = DataStore.find_by_id(person_id)
-    if not person or not (0 <= pojisteni_index < len(person.pojisteni)):
-        return redirect('detail', id=person_id)
+        # Assuming your DataStore person object has a list called 'pojisteni'
+        # We keep the internal key as 'pojisteni' so the detail page still finds it
+        person['pojisteni'].append(new_policy) 
+        return redirect('detail', id=person['id'])
     
-    pojisteni = person.pojisteni[pojisteni_index]
+    return render(request, 'add_insurance.html', {'person': person})
+
+def edit_insured(request, id):
+    person = DataStore.find_by_id(id)
     if request.method == "POST":
-        pojisteni['typ'] = request.POST.get('pojisteni')
-        pojisteni['castka'] = request.POST.get('castka')
-        pojisteni['predmet'] = request.POST.get('predmet')
-        pojisteni['platnost_od'] = request.POST.get('platnost_od')
-        pojisteni['platnost_do'] = request.POST.get('platnost_do')
-        return redirect('detail', id=person_id)
-    return render(request, 'pridat_pojisteni.html', {'person': person, 'pojisteni': pojisteni, 'edit_mode': True, 'pojisteni_index': pojisteni_index})
+        # Update the person's data with the new info from the form
+        person['jmeno'] = request.POST.get('first_name')
+        person['prijmeni'] = request.POST.get('last_name')
+        person['email'] = request.POST.get('email')
+        person['telefon'] = request.POST.get('phone')
+        person['ulice'] = request.POST.get('street')
+        person['mesto'] = request.POST.get('city')
+        person['psc'] = request.POST.get('zip')
+        
+        messages.success(request, "Client information updated successfully.")
+        return redirect('detail', id=id)
+        
+    return render(request, 'edit_insured.html', {'person': person})

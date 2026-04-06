@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Add Insurance for {{ person.jmeno }} {{ person.prijmeni }}</h2>
+
+<form method="POST" class="mt-4 shadow-sm p-4 bg-white border rounded">
+    {% csrf_token %}
+    
+    <div class="mb-3">
+        <label class="form-label fw-bold">Insurance Type</label>
+        <select name="insurance_type" class="form-select form-control-lg">
+            <option>Property Insurance</option>
+            <option>Life Insurance</option>
+            <option>Car Insurance</option>
+            <option>Travel Insurance</option>
+        </select>
+    </div>
+    
+    <div class="row g-4 mb-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Amount (Limit)</label>
+            <input type="text" name="amount" class="form-control form-control-lg" placeholder="1,000,000" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Subject of Insurance</label>
+            <input type="text" name="subject" class="form-control form-control-lg" placeholder="House / Car / Person" required>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Valid From</label>
+            <input type="text" name="valid_from" class="form-control form-control-lg" placeholder="01/01/2024" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Valid To</label>
+            <input type="text" name="valid_to" class="form-control form-control-lg" placeholder="12/31/2024" required>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <button type="submit" class="btn btn-primary btn-lg px-5">Save Policy</button>
+        <a href="{% url 'detail' person.id %}" class="btn btn-outline-secondary btn-lg px-4 ms-2">Cancel</a>
+    </div>
+</form>
+{% endblock %}

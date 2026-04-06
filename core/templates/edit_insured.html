@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Edit Insured: {{ person.jmeno }} {{ person.prijmeni }}</h2>
+
+<form method="POST" class="mt-4 shadow-sm p-4 bg-white border rounded">
+    {% csrf_token %}
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">First Name</label>
+            <input type="text" name="first_name" class="form-control" value="{{ person.jmeno }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Last Name</label>
+            <input type="text" name="last_name" class="form-control" value="{{ person.prijmeni }}" required>
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ person.email }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ person.telefon }}" required>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label fw-bold">Street and Number</label>
+        <input type="text" name="street" class="form-control" value="{{ person.ulice }}" required>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-8">
+            <label class="form-label fw-bold">City</label>
+            <input type="text" name="city" class="form-control" value="{{ person.mesto }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-bold">ZIP Code</label>
+            <input type="text" name="zip" class="form-control" value="{{ person.psc }}" required>
+        </div>
+    </div>
+    <div class="text-center">
+        <button type="submit" class="btn btn-warning text-white px-5">Update Information</button>
+        <a href="{% url 'detail' person.id %}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+    </div>
+</form>
+{% endblock %}

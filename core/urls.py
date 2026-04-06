@@ -3,10 +3,9 @@ from . import views
 
 urlpatterns = [
     path('', views.index, name='index'),
-    path('novy/', views.novy_pojistenec, name='novy_pojistenec'),
+    path('new/', views.new_insured, name='new_insured'),
     path('detail/<int:id>/', views.detail, name='detail'),
-    # This name MUST match what you use in detail.html
-    path('detail/<int:id>/odstranit/', views.odstranit_pojistence, name='odstranit_pojistence'),
-    path('detail/<int:id>/editovat/', views.editovat_pojistence, name='editovat_pojistence'),
-    path('detail/<int:id>/pridat-pojisteni/', views.pridat_pojisteni, name='pridat_pojisteni'),
+    path('detail/<int:id>/delete/', views.delete_insured, name='delete_insured'),
+    path('detail/<int:id>/edit/', views.edit_insured, name='edit_insured'),
+    path('detail/<int:id>/add-insurance/', views.add_insurance, name='add_insurance'),
 ]
